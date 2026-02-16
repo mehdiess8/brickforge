@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Blocks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,14 +15,10 @@ import {
 const WELCOMED_KEY = "brickforge_welcomed";
 
 export function WelcomeModal() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const welcomed = localStorage.getItem(WELCOMED_KEY);
-    if (!welcomed) {
-      setOpen(true);
-    }
-  }, []);
+  const [open, setOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !localStorage.getItem(WELCOMED_KEY);
+  });
 
   function handleDismiss() {
     localStorage.setItem(WELCOMED_KEY, "true");
