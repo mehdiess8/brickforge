@@ -29,10 +29,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can log in and their session persists across browser refresh
   3. User can access their saved designs from any session
   4. Development environment is configured with Next.js, PostgreSQL, and core dependencies
-**Plans**: TBD
+**Plans:** 5 plans
 
 Plans:
-- TBD (pending phase planning)
+- [ ] 01-01-PLAN.md -- Project setup, Supabase integration, database schema, and auth infrastructure
+- [ ] 01-02-PLAN.md -- Auth pages (login, signup, forgot-password, reset-password, verify-email)
+- [ ] 01-03-PLAN.md -- App shell (LEGO theme, top nav, user menu, settings page)
+- [ ] 01-04-PLAN.md -- Dashboard with design CRUD, welcome modal
+- [ ] 01-05-PLAN.md -- End-to-end verification and human sign-off
 
 ### Phase 2: 3D Viewer
 **Goal**: Users can view and interact with LEGO models built from real parts
@@ -95,11 +99,11 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/5 | Planning complete | - |
 | 2. 3D Viewer | 0/TBD | Not started | - |
 | 3. AI Design Engine | 0/TBD | Not started | - |
 | 4. Assembly Sequencer | 0/TBD | Not started | - |
