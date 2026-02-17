@@ -12,9 +12,13 @@ export function convertToFlatColors(object: THREE.Object3D): void {
     if (!(child instanceof THREE.Mesh)) return;
 
     if (Array.isArray(child.material)) {
-      child.material = child.material.map((mat) => toFlatMaterial(mat));
-    } else {
+      child.material = child.material.map((mat) =>
+        mat ? toFlatMaterial(mat) : new THREE.MeshBasicMaterial({ toneMapped: false })
+      );
+    } else if (child.material) {
       child.material = toFlatMaterial(child.material);
+    } else {
+      child.material = new THREE.MeshBasicMaterial({ toneMapped: false });
     }
   });
 }

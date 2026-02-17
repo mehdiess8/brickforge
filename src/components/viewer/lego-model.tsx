@@ -31,6 +31,19 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
       const parts = extractPartsList(model as unknown as THREE.Group);
       setPartsList(parts);
 
+      // Fix null materials from missing sub-parts before merging
+      (model as unknown as THREE.Group).traverse((child: THREE.Object3D) => {
+        if (child instanceof THREE.Mesh) {
+          if (!child.material) {
+            child.material = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+          } else if (Array.isArray(child.material)) {
+            child.material = child.material.map(
+              (m) => m ?? new THREE.MeshBasicMaterial({ color: 0xff00ff })
+            );
+          }
+        }
+      });
+
       // Merge geometry for rendering performance
       const merged = LDrawUtils.mergeObject(model);
 
