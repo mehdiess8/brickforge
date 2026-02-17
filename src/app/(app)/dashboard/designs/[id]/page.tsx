@@ -47,5 +47,5 @@ export default async function DesignPage({ params }: DesignPageProps) {
 
   const typedDesign = design as Design;
 
-  return <DesignWorkspace designId={id} designName={typedDesign.name} />;
+  return <DesignWorkspace designId={id} designName={typedDesign.name} userId={user.id} />;
 }

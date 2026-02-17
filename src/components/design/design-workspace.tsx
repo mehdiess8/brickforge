@@ -6,14 +6,16 @@ import { ArrowLeft } from 'lucide-react';
 import LegoViewer from '@/components/viewer/lego-viewer';
 import ChatPanel from '@/components/chat/chat-panel';
 import DesignHistory from '@/components/design/design-history';
+import { ForkDesignButton } from '@/components/design/fork-design-button';
 import { useDesignStore } from '@/stores/design-store';
 
 interface DesignWorkspaceProps {
   designId: string;
   designName: string;
+  userId: string;
 }
 
-export default function DesignWorkspace({ designId, designName }: DesignWorkspaceProps) {
+export default function DesignWorkspace({ designId, designName, userId }: DesignWorkspaceProps) {
   useEffect(() => {
     useDesignStore.getState().setDesignId(designId);
     return () => {
@@ -33,6 +35,7 @@ export default function DesignWorkspace({ designId, designName }: DesignWorkspac
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h1 className="text-lg font-bold">{designName}</h1>
+        <ForkDesignButton designId={designId} userId={userId} />
       </div>
 
       {/* Split layout */}

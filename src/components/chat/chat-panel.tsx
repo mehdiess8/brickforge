@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import ChatMessages from '@/components/chat/chat-messages';
 import ChatInput from '@/components/chat/chat-input';
 import StarterPrompts from '@/components/chat/starter-prompts';
 import ModelStats from '@/components/chat/model-stats';
 import { useDesignStore } from '@/stores/design-store';
+import { saveIteration, loadChatHistory, loadDesignModel } from '@/lib/ai/persistence';
 import type { ChatMessageData } from '@/components/chat/chat-message';
 import type { BrickForgeModel } from '@/types/ldraw';
 
@@ -16,9 +17,40 @@ interface ChatPanelProps {
 export default function ChatPanel({ designId }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
   const setModel = useDesignStore((s) => s.setModel);
   const setGenerating = useDesignStore((s) => s.setGenerating);
   const currentModel = useDesignStore((s) => s.model);
+  const historyLoaded = useRef(false);
+
+  // Load chat history and model on mount
+  useEffect(() => {
+    if (historyLoaded.current) return;
+    historyLoaded.current = true;
+
+    async function loadHistory() {
+      const [history, model] = await Promise.all([
+        loadChatHistory(designId),
+        loadDesignModel(designId),
+      ]);
+
+      if (history.length > 0) {
+        const loaded: ChatMessageData[] = history.map((msg) => ({
+          id: msg.id,
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content,
+          createdAt: new Date(msg.created_at),
+        }));
+        setMessages(loaded);
+      }
+
+      if (model) {
+        setModel(model);
+      }
+    }
+
+    loadHistory();
+  }, [designId, setModel]);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -74,6 +106,17 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
         // Sync structured model output to design store for viewer rendering
         if (data.model) {
           setModel(data.model);
+
+          // Auto-save iteration to database
+          await saveIteration(
+            designId,
+            text,
+            assistantMessage.content,
+            data.model,
+          );
+
+          setSaveStatus('saved');
+          setTimeout(() => setSaveStatus('idle'), 2000);
         }
       } catch (err) {
         const errorMessage: ChatMessageData = {
@@ -93,7 +136,14 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <ModelStats />
+      <div className="flex items-center justify-between">
+        <ModelStats />
+        {saveStatus === 'saved' && (
+          <span className="mr-3 text-xs text-muted-foreground animate-in fade-in">
+            Saved
+          </span>
+        )}
+      </div>
 
       {messages.length === 0 ? (
         <StarterPrompts onSelect={sendMessage} />

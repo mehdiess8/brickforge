@@ -86,11 +86,21 @@ export function DesignCard({ design }: DesignCardProps) {
             </DropdownMenu>
           </div>
 
-          <div className="mt-2">
+          <div className="mt-2 flex items-center gap-2">
             <Badge variant="secondary" className="text-xs">
               {design.part_count} parts
             </Badge>
+            {design.iteration_count > 0 && (
+              <Badge variant="outline" className="text-xs">
+                {design.iteration_count} iteration{design.iteration_count !== 1 ? 's' : ''}
+              </Badge>
+            )}
           </div>
+          {design.last_prompt && (
+            <p className="mt-1.5 truncate text-xs text-muted-foreground">
+              {design.last_prompt}
+            </p>
+          )}
         </CardContent>
       </Card>
 
