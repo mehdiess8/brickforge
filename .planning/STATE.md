@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-16)
 ## Current Position
 
 Phase: 2 of 5 (3D Viewer)
-Plan: 2 of 4 (LDraw Parts Library - COMPLETE)
+Plan: 3 of 4 (3D Viewer Components - COMPLETE)
 Status: Executing Phase 2
-Last activity: 2026-02-17 — Completed 02-02 (LDraw Parts Library)
+Last activity: 2026-02-17 — Completed 02-03 (3D Viewer Components)
 
-Progress: [█████░░░░░] 50% (Phase 2)
+Progress: [███████░░░] 75% (Phase 2)
 
 ## Performance Metrics
 
@@ -28,10 +28,10 @@ Progress: [█████░░░░░] 50% (Phase 2)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 5/5 | 27min | 5min |
-| 02-3d-viewer | 2/4 | 6min | 3min |
+| 02-3d-viewer | 3/4 | 9min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 01-04 (3min), 01-05 (15min), 02-01 (2min), 02-02 (4min)
+- Last 5 plans: 01-05 (15min), 02-01 (2min), 02-02 (4min), 02-03 (3min)
 - Trend: Consistent
 
 *Updated after each plan completion*
@@ -62,6 +62,9 @@ Recent decisions affecting current work:
 - [Phase 02-02]: Full LDraw library download + curated subset over individual file fetching
 - [Phase 02-02]: Demo model stored in scripts/ldraw-models/ for version control, generated assets gitignored
 - [Phase 02-02]: Entire primitives directory (p/) included for complete part geometry resolution
+- [Phase 02-03]: Parts extracted BEFORE geometry merge (merging destroys LDraw metadata)
+- [Phase 02-03]: No lights in scene — MeshBasicMaterial for instruction-style flat rendering
+- [Phase 02-03]: Dynamic import with ssr: false for Canvas (WebGL requires browser)
 
 ### Pending Todos
 
@@ -74,5 +77,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-17 (plan execution)
-Stopped at: Completed 02-02-PLAN.md
-Resume file: .planning/phases/02-3d-viewer/02-02-SUMMARY.md
+Stopped at: Completed 02-03-PLAN.md
+Resume file: .planning/phases/02-3d-viewer/02-03-SUMMARY.md
