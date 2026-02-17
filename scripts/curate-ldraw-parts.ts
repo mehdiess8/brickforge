@@ -373,7 +373,25 @@ async function main() {
     `\nGenerated parts-manifest.json with ${manifest.length} entries.`
   );
 
-  // Step 6: Summary
+  // Step 6: Copy demo models from scripts/ldraw-models/
+  const modelsSourceDir = path.join(ROOT, "scripts", "ldraw-models");
+  const modelsOutputDir = path.join(PUBLIC_LDRAW, "models");
+  if (fs.existsSync(modelsSourceDir)) {
+    fs.mkdirSync(modelsOutputDir, { recursive: true });
+    let modelsCopied = 0;
+    for (const file of fs.readdirSync(modelsSourceDir)) {
+      if (file.endsWith(".ldr") || file.endsWith(".mpd")) {
+        fs.copyFileSync(
+          path.join(modelsSourceDir, file),
+          path.join(modelsOutputDir, file)
+        );
+        modelsCopied++;
+      }
+    }
+    console.log(`\nCopied ${modelsCopied} demo model(s) to models/`);
+  }
+
+  // Step 7: Summary
   console.log("\n=== Summary ===");
   console.log(`LDConfig.ldr: ${fs.existsSync(ldconfigDst) ? "OK" : "MISSING"}`);
   console.log(`Parts: ${copiedCount} files`);
