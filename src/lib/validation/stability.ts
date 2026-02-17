@@ -36,9 +36,9 @@ export function checkStability(parts: BrickForgePart[]): StabilityResult {
   for (const part of parts) {
     const dim = getPartDimensions(part.partId);
     const volume = dim.width * dim.height * dim.depth;
-    // Center of the part in X and Z
-    const centerX = part.position[0] + dim.width / 2;
-    const centerZ = part.position[2] + dim.depth / 2;
+    // Position IS the center of the part in X and Z
+    const centerX = part.position[0];
+    const centerZ = part.position[2];
 
     weightedX += centerX * volume;
     weightedZ += centerZ * volume;
@@ -60,10 +60,11 @@ export function checkStability(parts: BrickForgePart[]): StabilityResult {
 
   for (const part of baseParts) {
     const dim = getPartDimensions(part.partId);
-    footprintMinX = Math.min(footprintMinX, part.position[0]);
-    footprintMaxX = Math.max(footprintMaxX, part.position[0] + dim.width);
-    footprintMinZ = Math.min(footprintMinZ, part.position[2]);
-    footprintMaxZ = Math.max(footprintMaxZ, part.position[2] + dim.depth);
+    // Position is CENTER of part
+    footprintMinX = Math.min(footprintMinX, part.position[0] - dim.width / 2);
+    footprintMaxX = Math.max(footprintMaxX, part.position[0] + dim.width / 2);
+    footprintMinZ = Math.min(footprintMinZ, part.position[2] - dim.depth / 2);
+    footprintMaxZ = Math.max(footprintMaxZ, part.position[2] + dim.depth / 2);
   }
 
   // Check if CoG is within support footprint

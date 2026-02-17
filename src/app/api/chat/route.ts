@@ -1,4 +1,4 @@
-import { streamText, generateObject, Output } from 'ai';
+import { generateObject } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { BrickForgeModelSchema } from '@/lib/ai/schema';
 import { buildSystemPrompt } from '@/lib/ai/prompts';
@@ -13,45 +13,15 @@ export async function POST(req: Request) {
     const partsContext = await getPartsContext();
     const systemPrompt = buildSystemPrompt(partsContext, currentModel);
 
-    // Stream the initial AI response with structured model output
-    const result = streamText({
+    // Generate structured model output directly
+    const result = await generateObject({
       model: anthropic('claude-3-5-haiku-20241022'),
       system: systemPrompt,
       messages,
-      output: Output.object({ schema: BrickForgeModelSchema }),
+      schema: BrickForgeModelSchema,
     });
 
-    // Consume the stream and extract text + structured output
-    const [fullText, parsedOutput] = await Promise.all([
-      result.text,
-      result.output,
-    ]);
-
-    let model: BrickForgeModel | null = null;
-
-    if (parsedOutput) {
-      model = parsedOutput as BrickForgeModel;
-    } else {
-      // Fallback: try to parse the text response as JSON
-      try {
-        const parsed = JSON.parse(fullText);
-        const validated = BrickForgeModelSchema.parse(parsed);
-        model = validated as BrickForgeModel;
-      } catch {
-        // Could not extract model from response
-      }
-    }
-
-    if (!model) {
-      return Response.json(
-        {
-          text: fullText,
-          model: null,
-          validation: null,
-        },
-        { status: 200 },
-      );
-    }
+    let model = result.object as BrickForgeModel;
 
     // Validate the model and auto-fix with retry loop (max 2 retries)
     let validation = validateModel(model);
@@ -83,8 +53,14 @@ export async function POST(req: Request) {
       console.warn('[chat/route] Model still has issues after retries:', validation);
     }
 
+    // Build a friendly description for the chat
+    const uniqueColors = new Set(model.parts.map((p) => p.color)).size;
+    const validLabel = validation.valid ? '' : ' (some structural issues remain)';
+    const retryLabel = retries > 0 ? ` Auto-fixed ${retries} structural issue${retries > 1 ? 's' : ''}.` : '';
+    const description = `Here's your **${model.name}** — ${model.parts.length} parts in ${uniqueColors} color${uniqueColors !== 1 ? 's' : ''}.${retryLabel}${validLabel}`;
+
     return Response.json({
-      text: fullText,
+      text: description,
       model,
       validation,
     });

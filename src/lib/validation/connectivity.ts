@@ -46,16 +46,16 @@ function areConnected(a: BrickForgePart, b: BrickForgePart): boolean {
     return false;
   }
 
-  // Check horizontal overlap in X and Z
-  const aMinX = a.position[0];
-  const aMaxX = a.position[0] + dimA.width;
-  const aMinZ = a.position[2];
-  const aMaxZ = a.position[2] + dimA.depth;
+  // Check horizontal overlap in X and Z (position is CENTER of part)
+  const aMinX = a.position[0] - dimA.width / 2;
+  const aMaxX = a.position[0] + dimA.width / 2;
+  const aMinZ = a.position[2] - dimA.depth / 2;
+  const aMaxZ = a.position[2] + dimA.depth / 2;
 
-  const bMinX = b.position[0];
-  const bMaxX = b.position[0] + dimB.width;
-  const bMinZ = b.position[2];
-  const bMaxZ = b.position[2] + dimB.depth;
+  const bMinX = b.position[0] - dimB.width / 2;
+  const bMaxX = b.position[0] + dimB.width / 2;
+  const bMinZ = b.position[2] - dimB.depth / 2;
+  const bMaxZ = b.position[2] + dimB.depth / 2;
 
   return rangesOverlap(aMinX, aMaxX, bMinX, bMaxX) &&
          rangesOverlap(aMinZ, aMaxZ, bMinZ, bMaxZ);

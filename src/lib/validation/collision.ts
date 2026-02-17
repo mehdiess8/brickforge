@@ -28,13 +28,16 @@ interface AABB {
  */
 function getAABB(part: BrickForgePart): AABB {
   const dim = getPartDimensions(part.partId);
+  // Position is the CENTER of the part on X/Z, but top-of-stud on Y
+  const halfW = dim.width / 2;
+  const halfD = dim.depth / 2;
   return {
-    minX: part.position[0],
-    maxX: part.position[0] + dim.width,
+    minX: part.position[0] - halfW,
+    maxX: part.position[0] + halfW,
     minY: part.position[1],
     maxY: part.position[1] + dim.height,
-    minZ: part.position[2],
-    maxZ: part.position[2] + dim.depth,
+    minZ: part.position[2] - halfD,
+    maxZ: part.position[2] + halfD,
   };
 }
 
