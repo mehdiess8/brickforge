@@ -31,16 +31,21 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
       const parts = extractPartsList(model as unknown as THREE.Group);
       setPartsList(parts);
 
-      // Fix null materials from missing sub-parts before merging
+      // Fix null materials from missing sub-parts before merging.
+      // LDrawUtils.mergeObject accesses mat.uuid on all object types
+      // (Mesh, LineSegments, Line2, etc.), so patch every object with .material.
+      const fallbackMat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+      const fallbackLineMat = new THREE.LineBasicMaterial({ color: 0x000000 });
       (model as unknown as THREE.Group).traverse((child: THREE.Object3D) => {
-        if (child instanceof THREE.Mesh) {
-          if (!child.material) {
-            child.material = new THREE.MeshBasicMaterial({ color: 0xff00ff });
-          } else if (Array.isArray(child.material)) {
-            child.material = child.material.map(
-              (m) => m ?? new THREE.MeshBasicMaterial({ color: 0xff00ff })
-            );
-          }
+        const obj = child as THREE.Object3D & { material?: THREE.Material | THREE.Material[] | null };
+        if (!('material' in obj)) return;
+
+        if (!obj.material) {
+          obj.material = child instanceof THREE.Mesh ? fallbackMat.clone() : fallbackLineMat.clone();
+        } else if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map(
+            (m) => m ?? (child instanceof THREE.Mesh ? fallbackMat.clone() : fallbackLineMat.clone())
+          );
         }
       });
 
