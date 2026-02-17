@@ -15,7 +15,7 @@ export async function POST(req: Request) {
 
     // Stream the initial AI response with structured model output
     const result = streamText({
-      model: anthropic('claude-sonnet-4-5-20250414'),
+      model: anthropic('claude-3-5-sonnet-20241022'),
       system: systemPrompt,
       messages,
       output: Output.object({ schema: BrickForgeModelSchema }),
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       ];
 
       const fixResult = await generateObject({
-        model: anthropic('claude-sonnet-4-5-20250414'),
+        model: anthropic('claude-3-5-sonnet-20241022'),
         system: buildSystemPrompt(partsContext, model),
         messages: fixMessages,
         schema: BrickForgeModelSchema,
