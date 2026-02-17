@@ -23,7 +23,7 @@ const LegoCanvas = dynamic(() => import('@/components/viewer/lego-canvas'), {
 });
 
 interface LegoViewerProps {
-  modelUrl: string;
+  modelUrl?: string;
 }
 
 export default function LegoViewer({ modelUrl }: LegoViewerProps) {

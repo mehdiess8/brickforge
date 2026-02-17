@@ -9,9 +9,11 @@ import { convertToFlatColors } from '@/lib/ldraw/materials';
 import { extractPartsList } from '@/lib/ldraw/parts';
 import { snapToGrid } from '@/lib/ldraw/grid-snap';
 import { useViewerStore } from '@/stores/viewer-store';
+import { useDesignStore } from '@/stores/design-store';
+import { generateLdr } from '@/lib/ai/ldr-generator';
 
 interface LegoModelProps {
-  modelUrl: string;
+  modelUrl?: string;
 }
 
 const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
@@ -22,7 +24,30 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
     const setError = useViewerStore((s) => s.setError);
     const [processedModel, setProcessedModel] = useState<THREE.Group | null>(null);
 
+    // Design store — AI-generated models take priority over URL
+    const storeModel = useDesignStore((s) => s.model);
+
+    // Generate a blob URL from the design store model
+    const storeBlobUrl = useMemo(() => {
+      if (!storeModel) return null;
+      const ldrText = generateLdr(storeModel);
+      const blob = new Blob([ldrText], { type: 'text/plain' });
+      return URL.createObjectURL(blob);
+    }, [storeModel]);
+
+    // Clean up blob URLs on change
     useEffect(() => {
+      return () => {
+        if (storeBlobUrl) URL.revokeObjectURL(storeBlobUrl);
+      };
+    }, [storeBlobUrl]);
+
+    // Resolve which URL to load: store model takes priority
+    const resolvedUrl = storeBlobUrl ?? modelUrl;
+
+    useEffect(() => {
+      if (!resolvedUrl) return;
+
       let cancelled = false;
 
       async function loadModel() {
@@ -40,7 +65,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
           const model = await new Promise<THREE.Group>((resolve, reject) => {
             loader.load(
-              modelUrl,
+              resolvedUrl!,
               (group) => resolve(group),
               undefined,
               (err) => reject(err)
@@ -86,7 +111,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
       loadModel();
       return () => { cancelled = true; };
-    }, [modelUrl, setPartsList, setLoading, setLoadingProgress, setError]);
+    }, [resolvedUrl, setPartsList, setLoading, setLoadingProgress, setError]);
 
     // Expose model ref for camera reset bounding box computation
     useEffect(() => {

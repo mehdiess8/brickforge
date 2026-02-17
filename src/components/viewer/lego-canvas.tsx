@@ -10,7 +10,7 @@ import { DEFAULT_CAMERA, VIEWER_BG_COLOR } from '@/lib/ldraw/constants';
 import { useViewerStore } from '@/stores/viewer-store';
 
 interface LegoCanvasProps {
-  modelUrl: string;
+  modelUrl?: string;
 }
 
 export default function LegoCanvas({ modelUrl }: LegoCanvasProps) {
