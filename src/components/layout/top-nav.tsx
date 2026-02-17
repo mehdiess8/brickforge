@@ -20,8 +20,13 @@ export function TopNav({ displayName, email }: TopNavProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-      {/* LEGO red accent bar */}
-      <div className="h-1 w-full bg-lego-red" />
+      {/* LEGO multi-colored accent bar */}
+      <div className="flex h-1.5 w-full">
+        <div className="flex-1 bg-red-500" />
+        <div className="flex-1 bg-yellow-400" />
+        <div className="flex-1 bg-blue-500" />
+        <div className="flex-1 bg-green-500" />
+      </div>
 
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Left: Logo */}
