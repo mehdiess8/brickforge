@@ -1,8 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useMemo } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { useLoader } from '@react-three/fiber';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawUtils } from 'three/addons/utils/LDrawUtils.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
@@ -18,76 +17,81 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
   function LegoModel({ modelUrl }, ref) {
     const setPartsList = useViewerStore((s) => s.setPartsList);
     const setLoading = useViewerStore((s) => s.setLoading);
+    const setError = useViewerStore((s) => s.setError);
+    const [processedModel, setProcessedModel] = useState<THREE.Group | null>(null);
 
-    const model = useLoader(LDrawLoader, modelUrl, (loader) => {
-      loader.setPartsLibraryPath('/ldraw/');
-      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-    });
+    useEffect(() => {
+      let cancelled = false;
 
-    const mergedModel = useMemo(() => {
-      if (!model) return null;
+      async function loadModel() {
+        setLoading(true);
 
-      // CRITICAL: Extract parts list BEFORE merging — merging destroys metadata
-      const parts = extractPartsList(model as unknown as THREE.Group);
-      setPartsList(parts);
+        try {
+          const loader = new LDrawLoader();
+          loader.setPartsLibraryPath('/ldraw/');
+          loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
 
-      // Fix null materials from missing sub-parts before merging.
-      // LDrawUtils.mergeObject accesses mat.uuid on all object types
-      // (Mesh, LineSegments, Line2, etc.), so patch every object with .material.
-      const fallbackMat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
-      const fallbackLineMat = new THREE.LineBasicMaterial({ color: 0x000000 });
-      (model as unknown as THREE.Group).traverse((child: THREE.Object3D) => {
-        const obj = child as THREE.Object3D & { material?: THREE.Material | THREE.Material[] | null };
-        if (!('material' in obj)) return;
+          // Preload color materials from LDConfig.ldr — MUST happen before model load
+          await loader.preloadMaterials('/ldraw/LDConfig.ldr');
 
-        if (!obj.material) {
-          obj.material = child instanceof THREE.Mesh ? fallbackMat.clone() : fallbackLineMat.clone();
-        } else if (Array.isArray(obj.material)) {
-          obj.material = obj.material.map(
-            (m) => m ?? (child instanceof THREE.Mesh ? fallbackMat.clone() : fallbackLineMat.clone())
-          );
+          const model = await new Promise<THREE.Group>((resolve, reject) => {
+            loader.load(
+              modelUrl,
+              (group) => resolve(group),
+              undefined,
+              (err) => reject(err)
+            );
+          });
+
+          if (cancelled) return;
+
+          // Extract parts list BEFORE merging — merging destroys metadata
+          const parts = extractPartsList(model);
+          setPartsList(parts);
+
+          // Merge geometry for rendering performance
+          const merged = LDrawUtils.mergeObject(model);
+
+          // Apply flat instruction-style colors
+          convertToFlatColors(merged);
+
+          // Fix coordinate system: LDraw Y-up inverted to Three.js
+          merged.rotation.x = Math.PI;
+
+          if (!cancelled) {
+            setProcessedModel(merged as unknown as THREE.Group);
+            setLoading(false);
+          }
+        } catch (err) {
+          if (!cancelled) {
+            console.error('Failed to load LDraw model:', err);
+            setError({
+              type: 'load',
+              message: `Failed to load model: ${err instanceof Error ? err.message : 'Unknown error'}`,
+            });
+            setLoading(false);
+          }
         }
-      });
-
-      // Merge geometry for rendering performance
-      const merged = LDrawUtils.mergeObject(model);
-
-      // Apply flat instruction-style colors
-      convertToFlatColors(merged);
-
-      // Fix coordinate system: LDraw Y-up inverted to Three.js
-      merged.rotation.x = Math.PI;
-
-      return merged;
-    }, [model, setPartsList]);
-
-    // Update loading state
-    useEffect(() => {
-      setLoading(true);
-      return () => setLoading(false);
-    }, [setLoading]);
-
-    useEffect(() => {
-      if (mergedModel) {
-        setLoading(false);
       }
-    }, [mergedModel, setLoading]);
+
+      loadModel();
+      return () => { cancelled = true; };
+    }, [modelUrl, setPartsList, setLoading, setError]);
 
     // Expose model ref for camera reset bounding box computation
     useEffect(() => {
-      if (ref && mergedModel) {
+      if (ref && processedModel) {
         if (typeof ref === 'function') {
-          ref(mergedModel as unknown as THREE.Group);
+          ref(processedModel);
         } else {
-          (ref as React.MutableRefObject<THREE.Group | null>).current =
-            mergedModel as unknown as THREE.Group;
+          (ref as React.MutableRefObject<THREE.Group | null>).current = processedModel;
         }
       }
-    }, [ref, mergedModel]);
+    }, [ref, processedModel]);
 
-    if (!mergedModel) return null;
+    if (!processedModel) return null;
 
-    return <primitive object={mergedModel} />;
+    return <primitive object={processedModel} />;
   }
 );
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useRef } from 'react';
+import { useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import LegoModel from '@/components/viewer/lego-model';
@@ -34,9 +34,7 @@ export default function LegoCanvas({ modelUrl }: LegoCanvasProps) {
       scene={{ background: new THREE.Color(VIEWER_BG_COLOR) }}
       style={{ background: VIEWER_BG_COLOR }}
     >
-      <Suspense fallback={null}>
-        <LegoModel ref={modelRef} modelUrl={modelUrl} />
-      </Suspense>
+      <LegoModel ref={modelRef} modelUrl={modelUrl} />
       <ViewerControls modelRef={modelRef} />
       {showGrid && <ViewerGrid />}
     </Canvas>
