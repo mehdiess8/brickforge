@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-16)
 ## Current Position
 
 Phase: 2 of 5 (3D Viewer)
-Plan: 3 of 4 (3D Viewer Components - COMPLETE)
-Status: Executing Phase 2
-Last activity: 2026-02-17 — Completed 02-03 (3D Viewer Components)
+Plan: 4 of 4 (App Integration - COMPLETE)
+Status: Phase 2 execution complete, pending verification
+Last activity: 2026-02-17 — Completed 02-04 (App Integration + E2E Verification)
 
-Progress: [███████░░░] 75% (Phase 2)
+Progress: [██████████] 100% (Phase 2)
 
 ## Performance Metrics
 
@@ -28,10 +28,10 @@ Progress: [███████░░░] 75% (Phase 2)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 5/5 | 27min | 5min |
-| 02-3d-viewer | 3/4 | 9min | 3min |
+| 02-3d-viewer | 4/4 | 24min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 01-05 (15min), 02-01 (2min), 02-02 (4min), 02-03 (3min)
+- Last 5 plans: 02-01 (2min), 02-02 (4min), 02-03 (3min), 02-04 (15min)
 - Trend: Consistent
 
 *Updated after each plan completion*
@@ -65,6 +65,9 @@ Recent decisions affecting current work:
 - [Phase 02-03]: Parts extracted BEFORE geometry merge (merging destroys LDraw metadata)
 - [Phase 02-03]: No lights in scene — MeshBasicMaterial for instruction-style flat rendering
 - [Phase 02-03]: Dynamic import with ssr: false for Canvas (WebGL requires browser)
+- [Phase 02-04]: Manual async model loading (not useLoader) to await LDConfig.ldr preload
+- [Phase 02-04]: Parts extraction filters colorCode 16 (inherit) — only top-level placements
+- [Phase 02-04]: Demo model loads for all designs until Phase 3 adds AI pipeline
 
 ### Pending Todos
 
@@ -76,6 +79,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-17 (plan execution)
-Stopped at: Completed 02-03-PLAN.md
-Resume file: .planning/phases/02-3d-viewer/02-03-SUMMARY.md
+Last session: 2026-02-17 (phase execution)
+Stopped at: Phase 2 complete, pending verification
+Resume file: .planning/phases/02-3d-viewer/02-04-SUMMARY.md
