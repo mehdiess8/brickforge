@@ -1,0 +1,114 @@
+import type { BrickForgeModel } from '@/types/ldraw';
+
+/**
+ * System prompt builder for AI design generation.
+ * Constructs the full system prompt with coordinate system rules,
+ * structural guidelines, available parts and colors.
+ */
+
+/** LDraw color code-to-name mapping for the prompt. */
+const COLOR_LIST = [
+  '0: Black',
+  '1: Blue',
+  '2: Green',
+  '4: Red',
+  '5: Dark Pink',
+  '6: Brown',
+  '7: Light Gray',
+  '14: Yellow',
+  '15: White',
+  '19: Tan',
+  '22: Purple',
+  '25: Orange',
+  '27: Lime',
+  '28: Dark Tan',
+  '33: Trans Blue',
+  '36: Trans Red',
+  '41: Trans Green',
+  '46: Trans Yellow',
+  '70: Reddish Brown',
+  '71: Light Bluish Gray',
+  '72: Dark Bluish Gray',
+].join(', ');
+
+/**
+ * Builds the full system prompt for the AI design engine.
+ *
+ * @param partsContext - Condensed parts catalog string from getPartsContext()
+ * @param currentModel - Optional existing model for iterative edits
+ */
+export function buildSystemPrompt(
+  partsContext: string,
+  currentModel?: BrickForgeModel,
+): string {
+  const sections: string[] = [];
+
+  // Role
+  sections.push(
+    `You are an expert LEGO designer. You create structurally sound, visually appealing LEGO models using real LDraw parts. You output models as BrickForgeModel JSON.`,
+  );
+
+  // Coordinate system
+  sections.push(`## Coordinate System (LDraw Units — LDU)
+- 1 stud spacing = 20 LDU (center-to-center)
+- 1 brick height = 24 LDU
+- 1 plate height = 8 LDU (3 plates = 1 brick)
+- Y axis increases upward for placement. Base sits at Y=0.
+- X axis goes right, Z axis goes forward.
+- Positions are the CENTER of each part.`);
+
+  // Structural rules
+  sections.push(`## Structural Rules
+- Build bottom-up: start at Y=0 and stack upward.
+- No floating pieces: every part (except the base layer) must rest on or connect to another part.
+- No overlaps: parts must not occupy the same space.
+- Center of gravity: keep models balanced so they could physically stand.
+- Align parts to the stud grid: X and Z positions should be multiples of 20 LDU.
+- Stack vertically in increments of 24 LDU (bricks) or 8 LDU (plates).`);
+
+  // Output format
+  sections.push(`## Output Format
+Respond with a BrickForgeModel JSON object:
+{
+  "name": "Model Name",
+  "parts": [
+    { "partId": "3001", "color": 4, "position": [0, 0, 0], "rotation": [0, 0, 0] }
+  ]
+}
+
+- partId: LDraw part number (string)
+- color: LDraw color code (number)
+- position: [x, y, z] in LDU
+- rotation: [rx, ry, rz] in degrees (Euler angles). Use [0, 0, 0] for no rotation.`);
+
+  // Available parts
+  sections.push(`## Available Parts\n${partsContext}`);
+
+  // Available colors
+  sections.push(`## Available Colors (LDraw code: name)\n${COLOR_LIST}`);
+
+  // Response style
+  sections.push(`## Response Style
+- Include a brief 2-3 sentence description of what you built and why you made those design choices.
+- Pick contextually appropriate colors automatically (e.g., red for a fire truck, green for a tree). Do not ask the user about colors unless they specifically mention color preferences.
+- For most prompts, make your best interpretation and generate a model. Only ask a single clarifying question when a request is genuinely ambiguous in a way that would produce fundamentally different builds (e.g., "a car" is fine to attempt; "a building" where scale matters enormously could warrant one question). Never ask multiple questions. Never refuse to generate.
+- Always attempt to build something. Never refuse a request.`);
+
+  // Edit scope inference
+  sections.push(`## Edit Scope
+When modifying an existing model:
+- Infer which parts the user wants changed from context. "Change to blue" on a car means body panels, not wheels or windows.
+- Preserve parts the user did not mention.
+- When adding to a model, connect new parts to existing structure.`);
+
+  // Current model context for iterative edits
+  if (currentModel) {
+    sections.push(`## Current Model
+The user has an existing model. Modify it based on their request. Here is the current state:
+\`\`\`json
+${JSON.stringify(currentModel, null, 2)}
+\`\`\``);
+  }
+
+  return sections.join('\n\n');
+}
