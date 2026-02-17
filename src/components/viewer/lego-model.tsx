@@ -46,7 +46,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
           if (cancelled) return;
 
           // Extract parts list BEFORE merging — merging destroys metadata
-          const parts = extractPartsList(model);
+          const parts = await extractPartsList(model);
           setPartsList(parts);
 
           // Merge geometry for rendering performance
