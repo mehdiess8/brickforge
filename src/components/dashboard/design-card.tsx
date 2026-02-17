@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal, Trash2, Blocks } from "lucide-react";
+import Link from "next/link";
+import { MoreHorizontal, Trash2, Blocks, Box } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,10 +42,17 @@ export function DesignCard({ design }: DesignCardProps) {
   return (
     <>
       <Card className="group overflow-hidden rounded-xl transition-all hover:shadow-lg hover:scale-[1.02]">
-        {/* Thumbnail placeholder */}
-        <div className="flex h-36 items-center justify-center bg-muted">
+        {/* Thumbnail / 3D link */}
+        <Link
+          href={`/dashboard/designs/${design.id}`}
+          className="flex h-36 items-center justify-center bg-muted relative"
+        >
           <Blocks className="h-10 w-10 text-muted-foreground/40" />
-        </div>
+          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-white/80 px-2 py-1 text-xs font-medium text-gray-600 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+            <Box className="h-3 w-3" />
+            View in 3D
+          </span>
+        </Link>
 
         <CardContent className="p-4">
           <div className="flex items-start justify-between gap-2">
