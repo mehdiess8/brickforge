@@ -7,6 +7,7 @@ import { LDrawUtils } from 'three/addons/utils/LDrawUtils.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { convertToFlatColors } from '@/lib/ldraw/materials';
 import { extractPartsList } from '@/lib/ldraw/parts';
+import { snapToGrid } from '@/lib/ldraw/grid-snap';
 import { useViewerStore } from '@/stores/viewer-store';
 
 interface LegoModelProps {
@@ -17,6 +18,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
   function LegoModel({ modelUrl }, ref) {
     const setPartsList = useViewerStore((s) => s.setPartsList);
     const setLoading = useViewerStore((s) => s.setLoading);
+    const setLoadingProgress = useViewerStore((s) => s.setLoadingProgress);
     const setError = useViewerStore((s) => s.setError);
     const [processedModel, setProcessedModel] = useState<THREE.Group | null>(null);
 
@@ -25,6 +27,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
       async function loadModel() {
         setLoading(true);
+        setLoadingProgress(5);
 
         try {
           const loader = new LDrawLoader();
@@ -33,6 +36,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
           // Preload color materials from LDConfig.ldr — MUST happen before model load
           await loader.preloadMaterials('/ldraw/LDConfig.ldr');
+          setLoadingProgress(20);
 
           const model = await new Promise<THREE.Group>((resolve, reject) => {
             loader.load(
@@ -44,16 +48,22 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
           });
 
           if (cancelled) return;
+          setLoadingProgress(60);
 
           // Extract parts list BEFORE merging — merging destroys metadata
           const parts = await extractPartsList(model);
           setPartsList(parts);
+          setLoadingProgress(80);
+
+          // Snap part positions to LEGO grid before merge
+          snapToGrid(model);
 
           // Merge geometry for rendering performance
           const merged = LDrawUtils.mergeObject(model);
 
           // Apply flat instruction-style colors
           convertToFlatColors(merged);
+          setLoadingProgress(100);
 
           // Fix coordinate system: LDraw Y-up inverted to Three.js
           merged.rotation.x = Math.PI;
@@ -76,7 +86,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
       loadModel();
       return () => { cancelled = true; };
-    }, [modelUrl, setPartsList, setLoading, setError]);
+    }, [modelUrl, setPartsList, setLoading, setLoadingProgress, setError]);
 
     // Expose model ref for camera reset bounding box computation
     useEffect(() => {
