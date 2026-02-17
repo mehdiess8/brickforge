@@ -68,10 +68,14 @@ Plans:
   3. User can iterate on the design through chat ("make it taller", "add a door", "change colors")
   4. User can view design history showing each chat iteration and undo/redo changes
   5. User can save validated designs to their account and load them later
-**Plans**: TBD
+**Plans:** 5 plans
 
 Plans:
-- TBD (pending phase planning)
+- [ ] 03-01-PLAN.md -- AI schemas, system prompt, LDR generator, parts context, dimensions table
+- [ ] 03-02-PLAN.md -- Structural validation engine (connectivity, collision, stability) [TDD]
+- [ ] 03-03-PLAN.md -- Design store with undo/redo, AI chat API route, viewer integration
+- [ ] 03-04-PLAN.md -- Chat UI components, design workspace layout, history controls
+- [ ] 03-05-PLAN.md -- Chat persistence, auto-save, design forking, dashboard enhancements
 
 ### Phase 4: Assembly Sequencer
 **Goal**: App automatically generates buildable step-by-step assembly order from any validated model
