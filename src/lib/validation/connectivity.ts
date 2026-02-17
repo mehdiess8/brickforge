@@ -14,9 +14,6 @@ export interface ConnectivityResult {
   floatingParts: number[];
 }
 
-/** Valid vertical separations for connected parts (brick height, plate height). */
-const VALID_Y_GAPS = [8, 24];
-
 /**
  * Check whether two axis-aligned ranges overlap (strictly, not just touching).
  */
