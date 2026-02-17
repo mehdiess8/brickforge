@@ -68,6 +68,7 @@ Recent decisions affecting current work:
 - [Phase 02-04]: Manual async model loading (not useLoader) to await LDConfig.ldr preload
 - [Phase 02-04]: Parts extraction filters colorCode 16 (inherit) — only top-level placements
 - [Phase 02-04]: Demo model loads for all designs until Phase 3 adds AI pipeline
+- [Phase 02-05]: 534 part IDs curated, 488 found in official LDraw library (46 invalid/alias numbers)
 - [Phase 02-06]: Grid snap applied BEFORE geometry merge so individual part positions are quantized
 - [Phase 02-06]: Milestone progress over simulated continuous progress for honest UX
 
