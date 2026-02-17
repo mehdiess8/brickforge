@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# LDraw parts library (large binary files, regenerate with: npx tsx scripts/curate-ldraw-parts.ts)
+/public/ldraw/
+/.ldraw-temp/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
