@@ -48,10 +48,15 @@ Plans:
   3. User can see parts in their real LEGO colors from the official color palette
   4. Viewer loads a curated subset of 500-1000 common LEGO parts efficiently
   5. All parts snap to LEGO grid (8mm x 8mm x 3.2mm) correctly
-**Plans**: TBD
+**Plans:** 6 plans
 
 Plans:
-- TBD (pending phase planning)
+- [ ] 02-01-PLAN.md — Viewer store, types, constants, color palette
+- [ ] 02-02-PLAN.md — LDraw parts library curation and demo model
+- [ ] 02-03-PLAN.md — 3D viewer components (canvas, controls, grid, toolbar)
+- [ ] 02-04-PLAN.md — App integration (design page, model loading, parts list)
+- [ ] 02-05-PLAN.md — [Gap closure] Expand parts library to 500+ parts
+- [ ] 02-06-PLAN.md — [Gap closure] Grid snap enforcement + loading progress fix
 
 ### Phase 3: AI Design Engine
 **Goal**: Users can describe builds in chat and receive validated, buildable LEGO models
