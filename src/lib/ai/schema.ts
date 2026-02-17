@@ -9,8 +9,8 @@ import { z } from 'zod';
 export const BrickForgePartSchema = z.object({
   partId: z.string(),
   color: z.number(),
-  position: z.tuple([z.number(), z.number(), z.number()]),
-  rotation: z.tuple([z.number(), z.number(), z.number()]),
+  position: z.array(z.number()).describe('x, y, z coordinates in LDU'),
+  rotation: z.array(z.number()).describe('rx, ry, rz Euler angles in degrees'),
 });
 
 /** Schema for a complete BrickForge model. */

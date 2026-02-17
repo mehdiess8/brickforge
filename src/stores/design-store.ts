@@ -37,6 +37,8 @@ export const useDesignStore = create<DesignState>()(
       // Only track model changes for undo/redo — not designId or isGenerating
       partialize: (state) => ({ model: state.model }),
       limit: 50,
+      // Skip recording when model hasn't actually changed (e.g. setDesignId, setGenerating)
+      equality: (past, current) => past.model === current.model,
     },
   ),
 );
