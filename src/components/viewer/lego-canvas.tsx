@@ -31,6 +31,7 @@ export default function LegoCanvas({ modelUrl }: LegoCanvasProps) {
       }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       flat
+      scene={{ background: new THREE.Color(VIEWER_BG_COLOR) }}
       style={{ background: VIEWER_BG_COLOR }}
     >
       <Suspense fallback={null}>

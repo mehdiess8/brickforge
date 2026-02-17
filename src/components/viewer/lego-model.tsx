@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useLoader } from '@react-three/fiber';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawUtils } from 'three/addons/utils/LDrawUtils.js';
+import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { convertToFlatColors } from '@/lib/ldraw/materials';
 import { extractPartsList } from '@/lib/ldraw/parts';
 import { useViewerStore } from '@/stores/viewer-store';
@@ -20,6 +21,7 @@ const LegoModel = forwardRef<THREE.Group, LegoModelProps>(
 
     const model = useLoader(LDrawLoader, modelUrl, (loader) => {
       loader.setPartsLibraryPath('/ldraw/');
+      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
     });
 
     const mergedModel = useMemo(() => {
