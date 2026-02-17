@@ -27,7 +27,11 @@ export const useDesignStore = create<DesignState>()(
       setModel: (model) => set({ model }),
       setDesignId: (id) => set({ designId: id }),
       setGenerating: (generating) => set({ isGenerating: generating }),
-      clear: () => set({ designId: null, model: null, isGenerating: false }),
+      clear: () => {
+        set({ designId: null, model: null, isGenerating: false });
+        // Clear undo/redo history when switching designs
+        useDesignStore.temporal.getState().clear();
+      },
     }),
     {
       // Only track model changes for undo/redo — not designId or isGenerating

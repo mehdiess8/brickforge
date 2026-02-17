@@ -90,8 +90,23 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error('[chat/route] Error:', err);
+
+    // Extract meaningful error message for the client
+    let message = 'Unknown error';
+    if (err instanceof Error) {
+      message = err.message;
+      // Surface Anthropic API errors (credit balance, auth, rate limit)
+      const cause = (err as { responseBody?: string }).responseBody;
+      if (cause) {
+        try {
+          const parsed = JSON.parse(cause);
+          if (parsed?.error?.message) message = parsed.error.message;
+        } catch { /* use original message */ }
+      }
+    }
+
     return Response.json(
-      { error: err instanceof Error ? err.message : 'Unknown error' },
+      { error: message },
       { status: 500 },
     );
   }

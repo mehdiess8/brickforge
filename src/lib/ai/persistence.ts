@@ -15,19 +15,21 @@ export async function saveIteration(
   const supabase = createClient();
 
   // Insert user message
-  await supabase.from('chat_messages').insert({
+  const { error: userError } = await supabase.from('chat_messages').insert({
     design_id: designId,
     role: 'user',
     content: userMessage,
   });
+  if (userError) console.error('[persistence] Failed to save user message:', userError);
 
   // Insert assistant message with model snapshot
-  await supabase.from('chat_messages').insert({
+  const { error: assistantError } = await supabase.from('chat_messages').insert({
     design_id: designId,
     role: 'assistant',
     content: assistantMessage,
     model_snapshot: model,
   });
+  if (assistantError) console.error('[persistence] Failed to save assistant message:', assistantError);
 
   // Update design: model_data, iteration_count, last_prompt
   await supabase
