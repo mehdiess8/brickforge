@@ -1,11 +1,12 @@
 /**
  * Unified validation orchestrator for BrickForge models.
- * Runs connectivity, collision, and stability checks.
+ * Runs connectivity, collision, and stability checks sequentially.
+ * A model is valid only if all three checks pass.
  */
 import type { BrickForgeModel } from '@/types/ldraw';
-import type { ConnectivityResult } from './connectivity';
-import type { CollisionResult } from './collision';
-import type { StabilityResult } from './stability';
+import { checkConnectivity, type ConnectivityResult } from './connectivity';
+import { checkCollisions, type CollisionResult } from './collision';
+import { checkStability, type StabilityResult } from './stability';
 
 export interface ValidationResult {
   valid: boolean;
@@ -14,7 +15,20 @@ export interface ValidationResult {
   stability: StabilityResult;
 }
 
-export function validateModel(_model: BrickForgeModel): ValidationResult {
-  // TODO: implement
-  throw new Error('Not implemented');
+/**
+ * Validate a BrickForge model for physical buildability.
+ * Checks connectivity (no floating parts), collisions (no overlapping bricks),
+ * and stability (center of gravity within support footprint).
+ */
+export function validateModel(model: BrickForgeModel): ValidationResult {
+  const connectivity = checkConnectivity(model.parts);
+  const collisions = checkCollisions(model.parts);
+  const stability = checkStability(model.parts);
+
+  return {
+    valid: connectivity.valid && collisions.valid && stability.valid,
+    connectivity,
+    collisions,
+    stability,
+  };
 }
