@@ -87,6 +87,10 @@ Recent decisions affecting current work:
 - [Phase 03-05]: Fetch-and-update pattern for iteration_count increment (no RPC needed)
 - [Phase 03-05]: Browser client for all persistence functions (runs client-side after AI response)
 
+### Roadmap Evolution
+
+- Phase 03.1 inserted after Phase 3: AI Design Quality - Two-Stage Voxel Generation (URGENT)
+
 ### Pending Todos
 
 None yet.

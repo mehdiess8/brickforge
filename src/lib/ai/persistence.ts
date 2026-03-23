@@ -1,9 +1,10 @@
 import { createClient } from '@/lib/supabase/client';
 import type { BrickForgeModel } from '@/types/ldraw';
+import type { VoxelGrid } from '@/types/voxel';
 import type { ChatMessageRow } from '@/types/database';
 
 /**
- * Save a design iteration: user message, assistant response, and updated model.
+ * Save a design iteration: user message, assistant response, model, and voxel grid.
  * Inserts chat messages and updates the design's model_data + iteration tracking.
  */
 export async function saveIteration(
@@ -11,6 +12,7 @@ export async function saveIteration(
   userMessage: string,
   assistantMessage: string,
   model: BrickForgeModel,
+  voxelGrid?: VoxelGrid,
 ) {
   const supabase = createClient();
 
@@ -31,15 +33,19 @@ export async function saveIteration(
   });
   if (assistantError) console.error('[persistence] Failed to save assistant message:', assistantError);
 
-  // Update design: model_data, iteration_count, last_prompt
+  // Update design: model_data, voxel grid (in data column), iteration_count, last_prompt
+  const updatePayload: Record<string, unknown> = {
+    model_data: model,
+    last_prompt: userMessage,
+    part_count: model.parts.length,
+    updated_at: new Date().toISOString(),
+  };
+  if (voxelGrid) {
+    updatePayload.data = { voxelGrid };
+  }
   await supabase
     .from('designs')
-    .update({
-      model_data: model,
-      last_prompt: userMessage,
-      part_count: model.parts.length,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updatePayload)
     .eq('id', designId);
 
   // Increment iteration_count
@@ -95,6 +101,25 @@ export async function loadDesignModel(
 
   if (error || !data) return null;
   return data.model_data as BrickForgeModel | null;
+}
+
+/**
+ * Load the voxel grid for a design from the data jsonb column.
+ */
+export async function loadDesignVoxelGrid(
+  designId: string,
+): Promise<VoxelGrid | null> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from('designs')
+    .select('data')
+    .eq('id', designId)
+    .single();
+
+  if (error || !data?.data) return null;
+  const designData = data.data as Record<string, unknown>;
+  return (designData.voxelGrid as VoxelGrid) ?? null;
 }
 
 /**

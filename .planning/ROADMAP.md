@@ -77,6 +77,15 @@ Plans:
 - [ ] 03-04-PLAN.md -- Chat UI components, design workspace layout, history controls
 - [ ] 03-05-PLAN.md -- Chat persistence, auto-save, design forking, dashboard enhancements
 
+### Phase 03.1: AI Design Quality - Two-Stage Voxel Generation (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Depends on:** Phase 3
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 03.1 to break down)
+
 ### Phase 4: Assembly Sequencer
 **Goal**: App automatically generates buildable step-by-step assembly order from any validated model
 **Depends on**: Phase 3

@@ -53,7 +53,10 @@ function cleanNum(n: number): string {
  */
 function partToLine(part: BrickForgePart): string {
   const [rx, ry, rz] = part.rotation;
-  const [x, y, z] = part.position;
+  const [x, rawY, z] = part.position;
+  // BrickForge uses Y-up (positive = higher), LDraw uses Y-down (negative = higher).
+  // Negate Y here so the viewer's Math.PI X-rotation renders the model right-side up.
+  const y = -rawY;
 
   // Use identity matrix for zero rotation (common case, avoids floating point noise)
   const isZeroRotation = rx === 0 && ry === 0 && rz === 0;

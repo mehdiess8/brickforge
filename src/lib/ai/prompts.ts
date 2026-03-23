@@ -87,6 +87,73 @@ Respond with a BrickForgeModel JSON object:
   // Available colors
   sections.push(`## Available Colors (LDraw code: name)\n${COLOR_LIST}`);
 
+  // Building strategy
+  sections.push(`## Building Strategy
+Think about the object SHAPE before placing bricks:
+1. Identify the major sections (e.g., a car has wheels, body, windshield, roof).
+2. Plan the footprint: how wide (X) and deep (Z) is each section?
+3. Build layer by layer from Y=0 upward. Each layer is Y += 24 (brick) or Y += 8 (plate).
+4. Use wider bricks (2x4, 2x6) for structural base and walls. Use 1x-wide bricks for detail.
+5. Use slopes for roofs, windshields, and angled surfaces.
+6. Use plates for thin layers and smooth transitions.
+7. CRITICAL: Double-check that no two parts overlap in 3D space. Two bricks at the same Y with overlapping X/Z ranges = collision.`);
+
+  // Reference examples
+  sections.push(`## Reference Examples
+Study these working models to understand correct spatial placement:
+
+### Example: Simple House (8 parts)
+\`\`\`json
+{
+  "name": "Simple House",
+  "parts": [
+    {"partId": "3001", "color": 4, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 0, 40], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 24, 0], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 24, 40], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 48, 0], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 48, 40], "rotation": [0, 0, 0]},
+    {"partId": "3037", "color": 2, "position": [0, 72, 0], "rotation": [0, 0, 0]},
+    {"partId": "3037", "color": 2, "position": [0, 72, 40], "rotation": [0, 180, 0]}
+  ]
+}
+\`\`\`
+Layout: Two columns of 2x4 bricks side by side (Z=0 and Z=40), 3 layers high (Y=0,24,48). Slopes on top (Y=72) facing opposite directions for a peaked roof. Red walls, green roof.
+
+### Example: Small Car (7 parts)
+\`\`\`json
+{
+  "name": "Small Car",
+  "parts": [
+    {"partId": "3020", "color": 0, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+    {"partId": "3001", "color": 4, "position": [0, 8, 0], "rotation": [0, 0, 0]},
+    {"partId": "3004", "color": 4, "position": [-20, 8, 0], "rotation": [0, 90, 0]},
+    {"partId": "3004", "color": 4, "position": [20, 8, 0], "rotation": [0, 90, 0]},
+    {"partId": "3039", "color": 33, "position": [0, 32, 0], "rotation": [0, 0, 0]},
+    {"partId": "3062b", "color": 0, "position": [-30, 0, -10], "rotation": [0, 0, 0]},
+    {"partId": "3062b", "color": 0, "position": [30, 0, -10], "rotation": [0, 0, 0]}
+  ]
+}
+\`\`\`
+Layout: 2x4 plate base (Y=0), 2x4 brick body centered on it (Y=8), 1x2 bricks on sides, transparent blue slope windshield (Y=32), round bricks as wheel placeholders.
+
+### Example: Tree (5 parts)
+\`\`\`json
+{
+  "name": "Tree",
+  "parts": [
+    {"partId": "3005", "color": 70, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+    {"partId": "3005", "color": 70, "position": [0, 24, 0], "rotation": [0, 0, 0]},
+    {"partId": "3003", "color": 2, "position": [0, 48, 0], "rotation": [0, 0, 0]},
+    {"partId": "3003", "color": 2, "position": [0, 72, 0], "rotation": [0, 0, 0]},
+    {"partId": "553", "color": 2, "position": [0, 96, 0], "rotation": [0, 0, 0]}
+  ]
+}
+\`\`\`
+Layout: Two 1x1 brown bricks as trunk (Y=0,24), two 2x2 green bricks as foliage (Y=48,72), green dome on top (Y=96). Narrow trunk, wider canopy.
+
+KEY TAKEAWAY: Adjacent bricks along X share the same Z but differ by brick width in X. Stacked bricks share X/Z but differ by 24 in Y. Side-by-side rows share X/Y but differ by brick depth in Z.`);
+
   // Response style
   sections.push(`## Response Style
 - Include a brief 2-3 sentence description of what you built and why you made those design choices.

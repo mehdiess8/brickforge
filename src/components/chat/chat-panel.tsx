@@ -6,9 +6,10 @@ import ChatInput from '@/components/chat/chat-input';
 import StarterPrompts from '@/components/chat/starter-prompts';
 import ModelStats from '@/components/chat/model-stats';
 import { useDesignStore } from '@/stores/design-store';
-import { saveIteration, loadChatHistory, loadDesignModel } from '@/lib/ai/persistence';
+import { saveIteration, loadChatHistory, loadDesignModel, loadDesignVoxelGrid } from '@/lib/ai/persistence';
 import type { ChatMessageData } from '@/components/chat/chat-message';
 import type { BrickForgeModel } from '@/types/ldraw';
+import type { VoxelGrid } from '@/types/voxel';
 
 interface ChatPanelProps {
   designId: string;
@@ -19,8 +20,10 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
   const setModel = useDesignStore((s) => s.setModel);
+  const setVoxelGrid = useDesignStore((s) => s.setVoxelGrid);
   const setGenerating = useDesignStore((s) => s.setGenerating);
   const currentModel = useDesignStore((s) => s.model);
+  const currentVoxelGrid = useDesignStore((s) => s.voxelGrid);
   const historyLoaded = useRef(false);
 
   // Load chat history and model on mount
@@ -29,9 +32,10 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
     historyLoaded.current = true;
 
     async function loadHistory() {
-      const [history, model] = await Promise.all([
+      const [history, model, voxelGrid] = await Promise.all([
         loadChatHistory(designId),
         loadDesignModel(designId),
+        loadDesignVoxelGrid(designId),
       ]);
 
       if (history.length > 0) {
@@ -47,10 +51,13 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
       if (model) {
         setModel(model);
       }
+      if (voxelGrid) {
+        setVoxelGrid(voxelGrid);
+      }
     }
 
     loadHistory();
-  }, [designId, setModel]);
+  }, [designId, setModel, setVoxelGrid]);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -81,6 +88,7 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
             messages: apiMessages,
             designId,
             currentModel,
+            currentVoxelGrid,
           }),
         });
 
@@ -91,6 +99,7 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
         const data = await res.json() as {
           text: string;
           model: BrickForgeModel | null;
+          voxelGrid: VoxelGrid | null;
           validation: unknown;
         };
 
@@ -103,16 +112,20 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
 
         setMessages((prev) => [...prev, assistantMessage]);
 
-        // Sync structured model output to design store for viewer rendering
+        // Sync structured model + voxel grid to design store
         if (data.model) {
           setModel(data.model);
+          if (data.voxelGrid) {
+            setVoxelGrid(data.voxelGrid);
+          }
 
-          // Auto-save iteration to database
+          // Auto-save iteration to database (includes voxel grid)
           await saveIteration(
             designId,
             text,
             assistantMessage.content,
             data.model,
+            data.voxelGrid ?? undefined,
           );
 
           setSaveStatus('saved');
@@ -131,7 +144,7 @@ export default function ChatPanel({ designId }: ChatPanelProps) {
         setGenerating(false);
       }
     },
-    [isLoading, messages, designId, currentModel, setModel, setGenerating],
+    [isLoading, messages, designId, currentModel, currentVoxelGrid, setModel, setVoxelGrid, setGenerating],
   );
 
   return (

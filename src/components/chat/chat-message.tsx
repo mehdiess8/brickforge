@@ -1,5 +1,6 @@
 'use client';
 
+import ReactMarkdown from 'react-markdown';
 import { cn } from '@/lib/utils';
 
 export interface ChatMessageData {
@@ -44,11 +45,17 @@ export default function ChatMessage({ message }: ChatMessageProps) {
             : 'bg-muted text-foreground rounded-bl-md',
         )}
       >
-        {message.content.split('\n').map((line, i) => (
-          <p key={i} className={i > 0 ? 'mt-1.5' : ''}>
-            {line || '\u00A0'}
-          </p>
-        ))}
+        <ReactMarkdown
+          components={{
+            p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
+            strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+            ul: ({ children }) => <ul className="list-disc pl-4 mb-1.5">{children}</ul>,
+            ol: ({ children }) => <ol className="list-decimal pl-4 mb-1.5">{children}</ol>,
+            li: ({ children }) => <li className="mb-0.5">{children}</li>,
+          }}
+        >
+          {message.content}
+        </ReactMarkdown>
       </div>
       <span className="text-[10px] text-muted-foreground/60">
         {formatRelativeTime(message.createdAt)}
