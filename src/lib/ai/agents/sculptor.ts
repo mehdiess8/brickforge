@@ -26,8 +26,6 @@ export function sculptBlueprint(blueprint: Blueprint): VoxelGridWithTemplates {
   // Generate detail cells from instructions
   const extraCells = generateDetailCells(blueprint);
 
-  console.log(`[sculptor] Deterministic: ${templates.length} templates, ${extraCells.length} extraCells from blueprint "${blueprint.modelName}"`);
-
   return { templates, extraCells };
 }
 

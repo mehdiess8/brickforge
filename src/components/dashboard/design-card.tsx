@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DeleteDesignDialog } from "./delete-design-dialog";
+import { DesignPreview } from "./design-preview";
 import type { Design } from "@/types/database";
 
 function formatRelativeTime(dateString: string): string {
@@ -42,12 +43,16 @@ export function DesignCard({ design }: DesignCardProps) {
   return (
     <>
       <Card className="group overflow-hidden rounded-xl transition-all hover:shadow-lg hover:scale-[1.02]">
-        {/* Thumbnail / 3D link */}
+        {/* Thumbnail / 3D preview */}
         <Link
           href={`/dashboard/designs/${design.id}`}
           className="flex h-36 items-center justify-center bg-muted relative"
         >
-          <Blocks className="h-10 w-10 text-muted-foreground/40" />
+          {design.model_data && design.model_data.parts.length > 0 ? (
+            <DesignPreview model={design.model_data} />
+          ) : (
+            <Blocks className="h-10 w-10 text-muted-foreground/40" />
+          )}
           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-white/80 px-2 py-1 text-xs font-medium text-gray-600 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
             <Box className="h-3 w-3" />
             View in 3D

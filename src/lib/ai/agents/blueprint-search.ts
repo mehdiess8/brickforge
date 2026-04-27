@@ -62,7 +62,6 @@ export async function searchBrickStructures(
   });
 
   if (error) {
-    console.error('[blueprint-search] Supabase RPC error:', error.message);
     throw error;
   }
 
@@ -83,9 +82,6 @@ export async function findBestMatch(
 
   const best = results[0];
   if (best.similarity < threshold) {
-    console.log(
-      `[blueprint-search] Best match "${best.caption}" (similarity: ${best.similarity.toFixed(3)}) below threshold ${threshold}`,
-    );
     return null;
   }
 
